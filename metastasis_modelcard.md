@@ -79,10 +79,10 @@ Use the code below to get started with the model.
 
 {{ get_started_code | default("[More Information Needed]", true)}}
 ```bash
-# [More Information Needed — Docker pull / run command]
-# Example structure:
-# docker pull <image_name>
-# docker run -p 5000:5000 <image_name>
+docker pull harbor.eucaim.cancerimage.eu/processing-tools/lung-metastasis-inference-model
+docker-compose -f docker-compose.platform.yml up # (change paths and image name properly)
+curl -X POST -H 'Content-Type: application/json' -d '{}' "http://localhost:8080/api/run?use_case=inferencing_from_pretrained_model"
+# The results may be collected in the output folder.
 ```
 
 ## Training Details
