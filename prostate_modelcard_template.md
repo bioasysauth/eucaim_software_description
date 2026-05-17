@@ -70,9 +70,21 @@
 
 ## How to Get Started with the Model
 
-Use the code below to get started with the model.
+The model is containerised using Docker and exposes a REST API (Flask/flask_restful).
 
-{{ get_started_code | default("[More Information Needed]", true)}}
+```bash
+docker pull harbor.eucaim.cancerimage.eu/processing-tools/prostate-inference-model
+docker-compose -f docker-compose.platform.yml up # (change paths and image name properly)
+curl -X POST -H 'Content-Type: application/json' -d '{}' "http://localhost:8080/api/run?use_case=inferencing_from_pretrained_model"
+# The results may be collected in the output folder.
+```
+
+Once running, submit input data via the API:
+- Clinical data (`.xls`)
+- CT imaging (DICOM)
+- Tumour segmentation mask (NIfTI)
+
+The API returns a JSON object with class probabilities.
 
 ## Training Details
 
