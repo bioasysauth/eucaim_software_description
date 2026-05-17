@@ -80,10 +80,10 @@ Users (both direct and downstream) should be made aware that:
 The model is containerised using Docker and exposes a REST API (Flask/flask_restful).
 
 ```bash
-# [More Information Needed — Docker pull / run command]
-# Example structure:
-# docker pull <image_name>
-# docker run -p 5000:5000 <image_name>
+docker pull harbor.eucaim.cancerimage.eu/processing-tools/lung-staging-inference-model
+docker-compose -f docker-compose.platform.yml up # (change paths and image name properly)
+curl -X POST -H 'Content-Type: application/json' -d '{}' "http://localhost:8080/api/run?use_case=inferencing_from_pretrained_model"
+# The results may be collected in the output folder.
 ```
 
 Once running, submit input data via the API:
