@@ -1,0 +1,32 @@
+# Large/binary model and reference assets — not suitable for a normal git
+# push (GitHub blocks files over 100MB) and, for the BraTS reference image,
+# potentially subject to dataset redistribution terms. See README for how
+# to obtain these separately.
+weights/
+reference/
+hdbet_weights/
+
+# Local-only test configs and outputs — never meant to be shared
+inference_config_local_test.yaml
+test_results/
+*_results*/
+
+# Patient data — must never be committed, even test data
+*.nii
+*.nii.gz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+# Today's local test folders
+test_batch_input/
+test_batch_raw/
+test_docker_output*/
+test_verify*/

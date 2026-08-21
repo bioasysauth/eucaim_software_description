@@ -1,0 +1,45 @@
+# requirements.txt — dependencies for inference.py, preprocess.py, model.py, main.py
+#
+# Base image is python:3.9-slim (EUCAIM template) — torch is NOT preinstalled,
+# so it is listed explicitly below.
+#
+# hd-bet AND its full dependency chain (blosc2, acvl_utils, nnunetv2,
+# batchgenerators, connected-components-3d, dynamic_network_architectures,
+# and their own real dependencies) are installed SEPARATELY in the
+# Dockerfile, each with --no-deps and an exact pinned version, BEFORE this
+# file is installed. This is a deliberate workaround for a real Python
+# 3.9/3.10 incompatibility in that dependency chain — see the detailed
+# comment above the relevant RUN block in the Dockerfile for the full
+# explanation and the verification trail. nnunetv2 is therefore NOT listed
+# here — if it were, `pip install -r requirements.txt` would re-resolve it
+# freely on this second pass, silently undoing the --no-deps pins and
+# reopening the exact conflict the Dockerfile's block exists to close.
+#
+# scikit-image IS listed below (pinned) since it has no conflicting
+# transitive requirements of its own — it was only grouped with the
+# no-deps block during verification because nnunetv2 also needs it.
+
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.3.0
+torchvision==0.18.0
+
+# --- Core numerics ---
+numpy>=1.24.0,<2.0.0
+scipy>=1.10.0
+
+# --- Config ---
+PyYAML>=6.0
+
+# --- Medical imaging I/O ---
+nibabel>=5.0.0
+SimpleITK>=2.2.0
+
+# --- DICOM header reading (used by preprocess.py detect_modalities, only
+#     exercised when convert_dicom: true) ---
+pydicom>=2.4.0
+
+# --- Used by nnunetv2/hd-bet's skull-stripping path (installed here since
+#     it has no conflicting dependencies of its own; nnunetv2 itself and
+#     its conflicting dependencies are pinned in the Dockerfile instead —
+#     see comment above) ---
+scikit-image==0.24.0

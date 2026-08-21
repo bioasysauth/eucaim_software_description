@@ -1,0 +1,24 @@
+# NOTE: unlike .gitignore, this file does NOT exclude weights/, reference/,
+# or hdbet_weights/ — the Dockerfile's `COPY . .` needs them physically
+# present in the build context to bake them into the image. Only exclude
+# things genuinely irrelevant to the build itself.
+
+# Git metadata — never needed inside the image
+.git/
+.gitignore
+
+# Local-only test configs and outputs — not part of the shipped image
+inference_config_local_test.yaml
+test_results/
+*_results*/
+
+# Python cruft
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+.vscode/

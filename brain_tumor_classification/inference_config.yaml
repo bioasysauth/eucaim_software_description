@@ -1,0 +1,100 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# inference_config.yaml
+# Configuration for brain tumor classification inference pipeline.
+#
+# Used by:
+#   main.py        — orchestrates preprocess.py + inference.py per patient
+#   preprocess.py  — individual pipeline step functions, called by main.py
+#   inference.py   — model prediction, called by main.py
+#
+# Paths below use /usr/application, matching this project's WORKDIR (the
+# EUCAIM template), NOT /app as in the earlier demo build.
+#   /usr/application/input      -> mounted at `docker run` time via INPUT_DIR
+#   /usr/application/output     -> mounted at `docker run` time via OUTPUT_DIR
+#   /usr/application/reference  -> baked into the image at build time (fixed)
+#   /usr/application/weights    -> baked into the image at build time (fixed)
+#
+# NOTE: input.dicom_dir, input.nifti_input_dir, and input.output_dir below
+# are NOT read by main.py — main.py gets input/output locations from the
+# INPUT_DIR/OUTPUT_DIR environment variables instead (see main.py's own
+# docstring). They are kept here only because preprocess.py's own
+# parse_args()/main() (used for standalone local testing outside main.py)
+# still reads them. input.nifti_modality_map and everything under
+# preprocessing: and model: ARE read by main.py and are load-bearing.
+# ─────────────────────────────────────────────────────────────────────────────
+
+input:
+  # ── DICOM input (used when convert_dicom: true, standalone preprocess.py only) ──
+  dicom_dir: "/usr/application/input"
+
+  # Modality mapping for DICOM — substring matched against SeriesDescription.
+  modality_map:
+    t1c: "stealth-post"
+    t1n: "t1 axial"
+    t2f: "flair"
+    t2w: "t2 sag"
+
+  # ── NIfTI input (standalone preprocess.py only — main.py passes its own path) ──
+  nifti_input_dir: /usr/application/input
+
+  # Maps modality name -> subfolder name inside a patient's input folder.
+  # Read by BOTH main.py and standalone preprocess.py.
+  # Confirmed against real hospital data naming.
+  nifti_modality_map:
+    t1c: "t1c"
+    t1n: "t1"
+    t2f: "flair"
+    t2w: "t2"
+
+  # Standalone preprocess.py only — main.py uses OUTPUT_DIR env var instead.
+  output_dir: /usr/application/output
+
+
+preprocessing:
+
+  # Step 5: BraTS reference grid donor (rigid registration target only —
+  # geometry, not anatomy, transfers; pathology of this patient is irrelevant).
+  brats_reference_image: "/usr/application/reference/BraTS-GLI-01302-000-t1c.nii.gz"
+
+  # Step 2: Convert DICOM -> NIfTI (dcm2niix).
+  # Set false to use pre-converted NIfTIs from nifti_input_dir.
+  # NOTE: if true, main.py's PATIENT_MODE cannot be auto-detected reliably —
+  # set PATIENT_MODE explicitly to "single" or "batch".
+  convert_dicom: false
+
+  # Step 3: Skull stripping (HD-BET, GPU-accelerated).
+  skull_strip: true
+
+  # Step 3b: HD-BET test-time augmentation. Off by default — increases
+  # runtime and, per local testing, can shift intensity scale enough to
+  # affect downstream histogram matching. See project notes before
+  # enabling at scale.
+  skull_strip_tta: false
+
+  # Step 4: Register T1n, T2f, T2w to T1c space (rigid, SimpleITK).
+  coregister: true
+
+  # Step 5b: Harmonize brain masks to T1c (fixes cross-modality mask mismatch).
+  harmonize_masks: true
+
+  # Step 5c: WhiteStripe normalization (MRI-specific, tissue-anchored).
+  # OFF — not yet validated in this deployment; enable once confirmed needed.
+  whitestripe: false
+
+  # Step 5d: Match intensity histogram to mean BraTS training histogram.
+  # OFF — requires brats_reference_histogram.npy from compute_brats_reference.py,
+  # not currently available in this deployment. Set true + provide the .npy
+  # below once that artifact is retrieved.
+  mean_histogram_matching: false
+
+  # Path to pre-computed mean BraTS histogram reference (only read if
+  # mean_histogram_matching: true above).
+  brats_reference_histogram: "/usr/application/reference/brats_reference_histogram.npy"
+
+
+model:
+  # Path to the frozen fold_2 model checkpoint.
+  checkpoint: "/usr/application/weights/fold_2_best_model.pth"
+
+  # Device: auto | cuda | cpu
+  device: auto
