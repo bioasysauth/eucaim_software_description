@@ -237,14 +237,15 @@ supplied before building - COPY . . in the Dockerfile expects them
 physically present in the project folder at build time:
 
     weights/fold_2_best_model.pth
-        Trained model checkpoint. Obtain from [where you store this -
-        fill in: shared lab drive / contact person / release asset link].
+        Trained model checkpoint. Contact Nikos Pagonis
+        (npagonia@auth.gr) to obtain this file.
 
     reference/BraTS-GLI-01302-000-t1c.nii.gz
         Single BraTS training image, used only as a rigid-registration
         grid reference (geometry only). Obtain from the BraTS 2023
-        dataset directly, respecting its data usage agreement, or from
-        [wherever you point to].
+        dataset directly, respecting its data usage agreement, or
+        contact Nikos Pagonis (npagonia@auth.gr) for the exact file
+        already in use.
 
     reference/brats_reference_histogram.npy (optional)
         Only required if enabling MEAN_HISTOGRAM_MATCHING. See note in
